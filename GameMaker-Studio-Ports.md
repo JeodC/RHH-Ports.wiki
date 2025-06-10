@@ -42,7 +42,6 @@ PortMaster and Gmloader-next aim to operate in good faith, but we recognize lega
 ## Community Goals
 PortMaster and Gmloader-next aim to:
 - Expand GameMaker’s reach to Linux ARM/ARM64, supporting indie developers and players with a more accessible option that isn't limited to Raspberry Pi.
-- Maintain transparency and ethical use, ensuring only licensed games are used.
 
 ## Disclaimers
 - **Legal Use Only**: Gmloader-next is for legally obtained GameMaker games. Users must own the games and comply with the GameMaker EULA.
