@@ -17,7 +17,7 @@ PortMaster and Gmloader-next are community-driven projects aimed at expanding Ga
 Gmloader-next includes patches to ensure compatibility:
 
 - **Steam Stubs**: Android `libyoyo.so` runtimes lack Steamworks API functions, causing crashes in Steam-integrated games (e.g., from Windows). Gmloader-next stubs these functions to return “Steam not initialized” or “not ready,” preventing crashes while respecting Steam DRM. For example, a stub might return `0` for `steam_is_initialized()` to trigger DRM checks, ensuring games exit if Steam is required.
-- **game_change Hook**: Some games expect the Windows-only `game_change` function, absent in Android runtimes. Gmloader-next intercepts these calls with a custom implementation to maintain compatibility, preventing crashes on Linux.
+- **game_change Hook**: Some games expect an exclusive `game_change` function, absent in Android runtimes. Gmloader-next intercepts these calls with a custom implementation to maintain compatibility, preventing crashes on Linux.
 - **Other Patches**: Adjust input, gamepad, mouse, audio (FMOD), and display settings to align with Linux, ensuring games run as expected.
 
 These patches are developed using minimal analysis of `libyoyo.so` to understand function interfaces, with outputs kept confidential to respect YoYo Games’ intellectual property.
