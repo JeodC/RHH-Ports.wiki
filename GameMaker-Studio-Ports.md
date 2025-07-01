@@ -1,9 +1,9 @@
-# PortMaster: Running GameMaker Games on Linux ARM/ARM64
+# Running GameMaker Games on Linux ARM/ARM64
 
 ## Overview
-PortMaster enables GameMaker engine games to run on Linux ARM/ARM64 (armhf/aarch64) platforms using [Gmloader-next](https://github.com/PortsMaster/gmloader-next), an open-source translation layer. Gmloader-next converts Android function calls from GameMaker’s `libyoyo.so` runtime to Linux equivalents, allowing games to operate seamlessly on Linux devices. Users must provide their own legally obtained game files (`data.win`, `game.unx`, or APK), which are combined with a `.port` file to create a minimal, Linux-specific runtime environment. These `.port` files are not Android APKs and will not run on Android devices.
+GameMaker engine games can run on Linux ARM/ARM64 (armhf/aarch64) platforms using [Gmloader-next](https://github.com/PortsMaster/gmloader-next), an open-source translation layer. Gmloader-next converts Android function calls from GameMaker’s `libyoyo.so` runtime to Linux equivalents, allowing games to operate seamlessly on Linux devices. Users must provide their own legally obtained game files (`data.win`, `game.unx`, or APK), which are combined with a `.port` file to create a minimal, Linux-specific runtime environment. These `.port` files are not Android APKs and will not run on Android devices.
 
-PortMaster and Gmloader-next are community-driven projects aimed at expanding GameMaker’s reach to Linux, aligning with YoYo Games’ support for indie developers and accessibility.
+Gmloader-next is a community-driven project aimed at expanding GameMaker’s reach to Linux, aligning with YoYo Games’ support for indie developers and accessibility.
 
 ## Gmloader-Next
 [Gmloader-next](https://github.com/PortsMaster/gmloader-next), developed by JohnnyOnFlame as a successor to [droidports](https://github.com/JohnnyonFlame/droidports), is a free, open-source tool. It performs the following key functions:
@@ -23,7 +23,7 @@ Gmloader-next includes patches to ensure compatibility:
 These patches are developed using minimal analysis of `libyoyo.so` to understand function interfaces, with outputs kept confidential to respect YoYo Games’ intellectual property.
 
 ## .port Files
-`.port` files are zip archives containing `lib/arm64-v8a/libyoyo.so` or `lib/armeabi-v7a/libyoyo.so`, tailored to specific GameMaker games. Unlike full Android APKs, they are stripped of Android components and designed solely for Linux compatibility via Gmloader-next. When launching a port, PortMaster’s patcher:
+`.port` files are zip archives containing `lib/arm64-v8a/libyoyo.so` or `lib/armeabi-v7a/libyoyo.so`, tailored to specific GameMaker games. Unlike full Android APKs, they are stripped of Android components and designed solely for Linux compatibility via Gmloader-next. When launching a port, the patchscript:
 
 1. Checks for user-provided game data (`data.win`, `game.unx`, or APK) in a designated folder, as specified in the port’s readme.
 2. Applies necessary patches (e.g., xdelta patches or audio compression).
@@ -31,8 +31,10 @@ These patches are developed using minimal analysis of `libyoyo.so` to understand
 
 **Note**: `.port` files are not executable on Android devices and require user-provided, legally obtained game files to function.
 
+Patching progress is shown on the PortMaster's Patcher GUI utility.
+
 ## Legal and Ethical Considerations
-PortMaster and Gmloader-next aim to operate in good faith, but we recognize legal complexities:
+Gmloader-next aims to operate in good faith, but I recognize legal complexities:
 
 - **GameMaker Runtime License**: The [GameMaker Runtime License](https://gamemaker.io/en/legal/gamemaker-runtime-licence-free) allows runtimes to be distributed as an “integrated and inseparable” part of content. Our `.port` files target specific games, but distributing `libyoyo.so` may conflict with the EULA’s restrictions on redistribution and modification. We are searching for solutions while maintaining user accessibility.
 - **Decompilation and Patching**: Gmloader-next analyzes `libyoyo.so` to understand function interfaces for interoperability, which may be permitted under U.S. DMCA Section 1201(f) and EU Software Directive Article 6. We use confidential, minimal analysis.
@@ -40,8 +42,7 @@ PortMaster and Gmloader-next aim to operate in good faith, but we recognize lega
 - **User Responsibility**: Users must provide legally obtained game files. Sharing `libyoyo.so` or modifying Gmloader-next to bypass DRM is strictly prohibited and violates the EULA.
 
 ## Community Goals
-PortMaster and Gmloader-next aim to:
-- Expand GameMaker’s reach to Linux ARM/ARM64, supporting indie developers and players with a more accessible option that isn't limited to Raspberry Pi.
+My goal is to expand GameMaker’s reach to Linux ARM/ARM64, supporting indie developers and players with a more accessible option that isn't limited to Raspberry Pi.
 
 ## Disclaimers
 - **Legal Use Only**: Gmloader-next is for legally obtained GameMaker games. Users must own the games and comply with the GameMaker EULA.
