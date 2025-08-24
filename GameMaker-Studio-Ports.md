@@ -66,7 +66,7 @@ UTMT-CLI can dump specific parts of a data file, for example textures or scripts
 
 `dotnet "$TOOLKIT/utmt-cli/UndertaleModCli.dll" dump "$DATADIR/data.win" -o "$TMPDIR" --code $entry1 --code $entry2 --code $entry3`
 
-````bash
+```bash
 # Dump game code entries from data.win
 dump_code() {
     # Purge cache before operations
