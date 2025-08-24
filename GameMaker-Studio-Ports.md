@@ -60,3 +60,75 @@ A runtime for these tools was created to prevent duplicating the same tools acro
 
 ### UTMT-CLI
 UndertaleModTool CLI is a command-line version of [UndertaleModTool](https://github.com/UnderminersTeam/UndertaleModTool) modified to support texture externalization. In the Pizza Tower and Deltarune ports, this process replaces in-game textures inside the GameMaker data file with lightweight placeholders, while exporting the full-quality textures to `.pvr` format — a GPU-native compressed texture format. The placeholders are loaded into memory, and GMLoader-Next dynamically replaces them at runtime by loading the `.pvr` textures directly from disk, reducing RAM usage and improving performance on small handheld devices.
+
+#### Dump command
+UTMT-CLI can dump specific parts of a data file, for example textures or scripts. The below example collects several gml script files into a single `$CODEARGS` variable and calls dotnet on `UndertaleModCli.dll` with the `dump` command. `Dump` must point to the data file to open, `-o` provides the output directory (in most cases a temp folder), and then `$CODARGS` which expands to `--code $entry`. The full command result for this example is:
+
+`dotnet "$TOOLKIT/utmt-cli/UndertaleModCli.dll" dump "$DATADIR/data.win" -o "$TMPDIR" --code $entry1 --code $entry2 --code $entry3`
+
+````bash
+# Dump game code entries from data.win
+dump_code() {
+    # Purge cache before operations
+    rm -rf "$TMPDIR/"*
+
+    # Specify which code entries to extract
+    CODE_ENTRIES=(
+        "gml_Object_code_game_init_Create_0"
+        "gml_Object_obj_god_gem_slot_controller_Draw_0"
+        "gml_GlobalScript_localization_functions"
+    )
+
+    CODEARGS=""
+    for entry in "${CODE_ENTRIES[@]}"; do
+        CODEARGS="$CODEARGS --code $entry"
+    done
+
+    echo "Dumping GML scripts: ${CODE_ENTRIES[*]}"
+
+    dotnet "$TOOLKIT/utmt-cli/UndertaleModCli.dll" \
+        dump "$DATADIR/data.win" \
+        -o "$TMPDIR" \
+        $CODEARGS
+
+    if [ $? -ne 0 ]; then
+        echo "Failed to dump GML scripts."
+        return 1
+    fi
+
+    echo "GML scripts dumped to $TMPDIR"
+}
+```
+
+#### Modifying and replacing code
+After the dump command extracts gml scripts they may be modified and then repacked. Modifications can be done however the user wishes, however I will stress the importance of not distributing whole gml files that include proprietary code. Replacing gml scripts with modified versions is similar to dumping, see the below example. This replace function loops through all .gml files inside the designated path `$TMPDIR/CodeEntries/` and adds each file to `$CODEARGS`.
+
+```bash
+# Replace game code entries for data.win
+replace_code() {
+    # Build --code args from all gml files
+    CODEARGS=""
+    for file in "$TMPDIR/CodeEntries/"*.gml; do
+        [ -f "$file" ] || continue
+        entry=$(basename "$file" .gml)
+        echo "Will replace gml script: $file"
+        CODEARGS="$CODEARGS --code $entry=$file"
+    done
+
+    # Begin replace operations
+    dotnet "$TOOLKIT/utmt-cli/UndertaleModCli.dll" \
+        replace "$DATADIR/data.win" \
+        -o "$DATADIR/data2.win" \
+        $CODEARGS
+
+    if [ $? -ne 0 ]; then
+        echo "Failed to replace gml scripts."
+        return 1
+    else
+        echo "Successfully replaced gml scripts."
+        rm -f "$DATADIR/data.win"
+        mv "$DATADIR/data2.win" "$DATADIR/data.win"
+        [ -d "$TMPDIR" ] && rm -rf "$TMPDIR"/*
+    fi
+}
+```
