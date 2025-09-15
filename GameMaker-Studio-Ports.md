@@ -62,7 +62,7 @@ A runtime for these tools was created to prevent duplicating the same tools acro
 UndertaleModTool CLI is a command-line version of [UndertaleModTool](https://github.com/UnderminersTeam/UndertaleModTool) modified to support texture externalization. In the Pizza Tower and Deltarune ports, this process replaces in-game textures inside the GameMaker data file with lightweight placeholders, while exporting the full-quality textures to `.pvr` format — a GPU-native compressed texture format. The placeholders are loaded into memory, and GMLoader-Next dynamically replaces them at runtime by loading the `.pvr` textures directly from disk, reducing RAM usage and improving performance on small handheld devices.
 
 #### Dump command
-UTMT-CLI can dump specific parts of a data file, for example textures or scripts. The below example collects several gml script files into a single `$CODEARGS` variable and calls dotnet on `UndertaleModCli.dll` with the `dump` command. `Dump` must point to the data file to open, `-o` provides the output directory (in most cases a temp folder), and then `$CODARGS` which expands to `--code $entry`. The full command result for this example is:
+UTMT-CLI can dump specific parts of a data file, for example textures or scripts. The below example collects several gml script files into a single `$CODEARGS` variable and calls dotnet on `UndertaleModCli.dll` with the `dump` command. `Dump` must point to the data file to open, `-o` provides the output directory (in most cases a temp folder), and then `$CODEARGS` which expands to `--code $entry`. The full command result for this example is:
 
 `dotnet "$TOOLKIT/utmt-cli/UndertaleModCli.dll" dump "$DATADIR/data.win" -o "$TMPDIR" --code $entry1 --code $entry2 --code $entry3`
 
