@@ -161,7 +161,7 @@ set_flags() {
 For the above example you must include `toggleflags.csx` which is used in a few ports in this repository. You can also use csx scripts to upgrade bytecode. This is useful for GMS games on the cusp of 64-bit support; it can be a hit or miss depending on how much a game relies on older runtime functionality. This function is actively used in the port VA11-HALL-A, which is made playable with gmloadernext thanks to upgrading bytecode to 16.
 
 ```bash
-# EUpgrade the game's bytecode to 16
+# Upgrade the game's bytecode to 16
 upgrade_bytecode() {
     # Purge cache before operations
     rm -rf "$TMPDIR/"*
