@@ -1,9 +1,12 @@
 # HarbourMasters Ports Workflow
 
+## Build Requirements
+The hardware these ports are intended to run on require the projects be built in Debian Bullseye, to accommodate older GLIBC that some custom firmwares use. To improve performance, dependencies are built from source rather than rely on package managers.
+
 ## Building
 HM ports distributed here are built with GitHub actions at [HM64-Autobuilder](https://github.com/JeodC/hm64-builder). There, a yaml file `build_ports.yaml` lists each port to be checked, and the upstream release is compared to the Autobuilder repo's release twice per day. If the upstream release is newer, Autobuilder gets to work.
 
-Each port to be built has a `src/build.txt` file which defines the terminal commands used to compile the product. Builds are usually deterministic, so once a build is complete `src/retrieve_products.txt` performs the packaging step. Thus, Autobuilder compiles a linux arm64 release .zip containing the port's library dependencies, the binary file, acxcompanying `.o2r` file, and d=istributable asset xml definitions used with `ZAPD.out` or `torch`.
+Each port to be built has a `src/build.txt` file which defines the terminal commands used to compile the product. Builds are usually deterministic, so once a build is complete `src/retrieve_products.txt` performs the packaging step. Thus, Autobuilder compiles a linux arm64 release .zip containing the port's library dependencies, the binary file, accompanying `.o2r` file, and distributable asset xml definitions used with `ZAPD.out` or `torch`.
 
 ## Updating
 After a new release is compiled, Autobuilder sends a notification ping to this RHH-Ports repository. RHH-Ports then grabs the latest release zip from Autobuilder, unzips it to the correct folder, and adds a commit message with the release tag.
