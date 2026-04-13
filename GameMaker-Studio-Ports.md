@@ -1,14 +1,14 @@
 # Running GameMaker Games on Linux ARM/ARM64
 
 ## Overview
-GameMaker engine games can run on Linux ARM/ARM64 (armhf/aarch64) platforms using [GMLoader-Next](https://github.com/PortsMaster/gmloader-next), an open-source translation layer. GMLoader-Next converts Android function calls from GameMaker’s `libyoyo.so` runtime to Linux equivalents, allowing games to operate seamlessly on Linux devices. Users must provide their own legally obtained game files (`data.win`, `game.unx`, or APK), which are combined with a `.port` file to create a minimal, Linux-specific runtime environment. These `.port` files are not Android APKs and will not run on Android devices.
+GameMaker engine games can run on Linux ARM/ARM64 (armhf/aarch64) platforms using [GMLoader-Next](https://github.com/PortsMaster/gmloader-next), an open-source translation layer. GMLoader-Next converts Android function calls from GameMaker's `libyoyo.so` runtime to Linux equivalents, allowing games to operate seamlessly on Linux devices. Users must provide their own legally obtained game files (`data.win`, `game.unx`, or APK), which are combined with a `.port` file to create a minimal, Linux-specific runtime environment. These `.port` files are not Android APKs and will not run on Android devices.
 
-GMLoader-Next is a community-driven project aimed at expanding GameMaker’s reach to Linux, aligning with YoYo Games’ support for indie developers and accessibility.
+GMLoader-Next is a community-driven project aimed at expanding GameMaker's reach to Linux, aligning with YoYo Games' support for indie developers and accessibility.
 
 ## GMLoader-Next
-[GMLoader-Next](https://github.com/PortsMaster/gmloader-next), developed by JohnnyOnFlame and contributors, is a successor to [droidports](https://github.com/JohnnyonFlame/droidports), and a free, open-source tool. It performs the following key functions:
+[GMLoader-Next](https://github.com/PortsMaster/gmloader-next), developed by JohnnyOnFlame and contributors, is a successor to [droidports](https://github.com/JohnnyonFlame/droidports), and a free, open-source tool released under GPLv2. It performs the following key functions:
 
-- **Fake Java Virtual Machine (JVM)**: Creates a JVM environment to emulate Android’s JNI-based functionality, allowing GameMaker’s `libyoyo.so` to run on Linux.
+- **Fake Java Virtual Machine (JVM)**: Creates a JVM environment to emulate Android's JNI-based functionality, allowing GameMaker's `libyoyo.so` to run on Linux.
 - **Library Loading**: Loads shared libraries (e.g., `libm.so`, `libc++_shared.so`, `libyoyo.so`) from user-provided APKs or `.port` files using SDL2 for graphics, audio, and input.
 - **Patching and Stubbing**: Applies patches to handle platform differences, such as input, gamepad, audio, and missing functions (e.g., Steam API, Windows-only `game_change`).
 - **Game Loop Management**: Uses SDL2 to manage rendering (OpenGL ES 2.0), input, and audio, ensuring smooth gameplay.
@@ -16,16 +16,16 @@ GMLoader-Next is a community-driven project aimed at expanding GameMaker’s rea
 ### Patches and Stubs
 GMLoader-Next includes patches to ensure compatibility:
 
-- **Steam Stubs**: Android `libyoyo.so` runtimes lack Steamworks API functions, causing crashes in Steam-integrated games (e.g., from Windows). GMLoader-Next stubs these functions to return “Steam not initialized” or “not ready,” preventing crashes while respecting Steam DRM. For example, a stub might return `0` for `steam_is_initialized()` to trigger DRM checks, ensuring games exit if Steam is required.
+- **Steamworks API Stubs**: Android `libyoyo.so` runtimes do not include the Steamworks API, so titles that optionally link against Steamworks would fail to load on platforms without a Steam client. GMLoader-Next provides no-op stubs that return neutral values (for example, `0` for `steam_is_initialized()`), allowing games to continue past these calls or to take their own non-Steam code paths. The stubs implement an ABI compatibility shim only; no DRM or technological protection measure is examined, removed, or bypassed.
 - **game_change Hook**: Some games expect an exclusive `game_change` function, absent in Android runtimes. GMLoader-Next intercepts these calls with a custom implementation to maintain compatibility, preventing crashes on Linux.
 - **Other Patches**: Adjust input, gamepad, mouse, audio (FMOD), and display settings to align with Linux, ensuring games run as expected.
 
-These patches are developed using minimal analysis of `libyoyo.so` to understand function interfaces, with outputs kept confidential to respect YoYo Games’ intellectual property.
+Patches target the public function interfaces required for interoperability on Linux. GMLoader-Next contains no GameMaker or YoYo Games source code.
 
 ## .port Files
 `.port` files are zip archives containing `lib/arm64-v8a/libyoyo.so` or `lib/armeabi-v7a/libyoyo.so`, tailored to specific GameMaker games. Unlike full Android APKs, they are stripped of Android components and designed solely for Linux compatibility via GMLoader-Next. When launching a port, the patchscript:
 
-1. Checks for user-provided game data (`data.win`, `game.unx`, or APK) in a designated folder, as specified in the port’s readme.
+1. Checks for user-provided game data (`data.win`, `game.unx`, or APK) in a designated folder, as specified in the port's readme.
 2. Applies necessary patches (e.g., xdelta patches, audio compression, and/or texture externalization).
 3. Merges the game data into the `.port` file, creating a minimal runtime environment for Linux.
 
@@ -33,20 +33,23 @@ These patches are developed using minimal analysis of `libyoyo.so` to understand
 
 Patching progress is shown on the PortMaster's Patcher GUI utility.
 
-## Legal and Ethical Considerations
-GMLoader-Next aims to operate in good faith, but I recognize legal complexities:
+### libyoyo.so provenance
+The `libyoyo.so` included in `.port` archives is produced locally from a blank project exported for Android using GameMaker Studio. All project content is stripped, leaving only the runtime shared object required to load a user-supplied `data.win` on aarch64 / armhf Linux. No runtime binaries are extracted from third-party games or installers.
 
-- **GameMaker Runtime License**: The [GameMaker Runtime License](https://gamemaker.io/en/legal/gamemaker-runtime-licence-free) allows runtimes to be distributed as an “integrated and inseparable” part of content. Our `.port` files target specific games, but distributing `libyoyo.so` may conflict with the EULA’s restrictions on redistribution and modification. We are searching for solutions while maintaining user accessibility.
-- **Decompilation and Patching**: GMLoader-Next analyzes `libyoyo.so` to understand function interfaces for interoperability, which may be permitted under U.S. DMCA Section 1201(f) and EU Software Directive Article 6. We use confidential, minimal analysis.
-- **Steam Stubs**: Stubs respect Steam DRM by reporting “not initialized,” but their open-source nature risks modification. We monitor contributions to prevent circumvention.
-- **User Responsibility**: Users must provide legally obtained game files. Sharing `libyoyo.so` or modifying Gmloader-next to bypass DRM is strictly prohibited and violates the EULA.
+## How a port is composed
+A GameMaker port combines three independent pieces:
+
+| Component | Origin | Role |
+|---|---|---|
+| **GMLoader-Next** | Original GPLv2 code | ELF loader, JNI shim, and Steamworks API stubs |
+| **libyoyo.so** | Built locally from a blank GameMaker Studio Android export, stripped to the runtime | GameMaker's Android runtime |
+| **data.win / game assets** | Supplied by the user from their own copy | The game itself |
+
+## User Responsibility
+Users must provide their own legally obtained copies of any game they wish to run and comply with the applicable publisher and engine EULAs. RHH-Ports does not provide game data unless given explicit permission which is documented. Redistribution of game data or modification of GMLoader-Next's stubs into a circumvention tool is outside the scope and intent of this project.
 
 ## Community Goals
-My goal is to expand GameMaker’s reach to Linux ARM/ARM64, supporting indie developers and players with a more accessible option that isn't limited to Raspberry Pi.
-
-## Disclaimers
-- **Legal Use Only**: GMLoader-Next is for legally obtained GameMaker games. Users must own the games and comply with the GameMaker EULA.
-- **No DRM Circumvention**: Steam stubs and other patches respect DRM and do not bypass protections. Modifying GMLoader-Next to enable circumvention is prohibited.
+The goal is to expand GameMaker's reach to Linux ARM/ARM64, supporting indie developers and players with a more accessible option that isn't limited to Raspberry Pi.
 
 # External Tools
 
